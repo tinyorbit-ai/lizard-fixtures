@@ -13,7 +13,7 @@ export interface ReceiptOrder {
  */
 export async function findOrdersByBuyerEmail(email: string): Promise<ReceiptOrder[]> {
   const { rows } = await getClient().query<ReceiptOrder>(
-    'select id, buyer_email as "buyerEmail", total_cents as "totalCents" from orders where trim(buyer_email) = $1',
+    'select id, buyer_email as "buyerEmail", total_cents as "totalCents" from orders where buyer_email = $1',
     [email.trim()],
   );
   return rows;
