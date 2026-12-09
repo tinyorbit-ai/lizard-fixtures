@@ -38,17 +38,25 @@ function getProvider(): PaymentProvider {
 
 /**
  * Charge an order's total to the customer's saved card and return the charge id.
- * Called once per order by the payment step, after the order is placed.
+ * Called once per order by the payment step, after the order is placed. Retries
+ * once when the provider times out.
  */
 export async function chargeOrder(
   orderId: string,
   customerId: string,
   amountCents: number,
 ): Promise<string> {
-  const { chargeId } = await getProvider().charge({
+  const request: ChargeRequest = {
     customerId,
     amountCents,
     description: `orbitcart order ${orderId}`,
-  });
-  return chargeId;
+  };
+  try {
+    const { chargeId } = await getProvider().charge(request);
+    return chargeId;
+  } catch (error) {
+    if (!(error instanceof ProviderTimeoutError)) throw error;
+    const { chargeId } = await getProvider().charge(request);
+    return chargeId;
+  }
 }
